@@ -1,18 +1,33 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+INC_test_mass = 0.75
+SS316L_test_mass = 3.0
+
 # use the following magnetic moment densities:
-INC_moment_density = 2.8e-4 / 0.75  # mAm2 / g
-SS316L_moment_density = 3.4e-3 / 1.0  # mAm2 / g
+INC_moment_density = 2.8e-4 / INC_test_mass  # mAm2 / g
+SS316L_moment_density = 3.4e-3 / SS316L_test_mass  # mAm2 / g
+
+# remagnetization
+earth_T = 65e-3  # Tesla, earth magnetic field, 1T = 1e4 Oe
+earth_Oe = earth_T / 1e-4
+INC_mag_hardness = (19 * 0.0031) / (135 * 30.1) / INC_test_mass  # mAm2 / Oe / g
+SS316L_mag_hardness = (23 * 0.0031) / (50 * 30.1) / SS316L_test_mass  # mAm2 / Oe / g
 
 # first prepare list all screws
 screw_types = []
-screw_types.append({'name': 'M3x2', 'mass': 0.75, 'amount': 550})
+screw_types.append({'name': 'ISO 4762 M2,5x6', 'mass': 0.51, 'amount': 5 * 34})
+screw_types.append({'name': 'ISO 4762 M2,5x8', 'mass': 0.59, 'amount': 10 * 34})
+screw_types.append({'name': 'ISO 7092 M2.5', 'mass': 0.056, 'amount': 5 * 34})
+screw_types.append({'name': 'rod 4x292', 'mass': 30, 'amount': 8})
+screw_types.append({'name': 'DIN 137A M4', 'mass': 0.2, 'amount': 16})
+screw_types.append({'name': 'DIN 546 M4', 'mass': 1.06, 'amount': 16})
 
 # generate mass array
 mass = []
 for row in screw_types:
     mass = mass + [row['mass']] * row['amount']
+tot_mass = sum(mass)
 
 
 # function for monte carlo simulation
@@ -37,18 +52,33 @@ def simulate_moments(mass_array: list, moment_density: float, runs: int = 100000
     return np.array(output)
 
 
-SS316L_moments = simulate_moments(mass_array=mass, moment_density=SS316L_moment_density)
-INC_moments = simulate_moments(mass_array=mass, moment_density=INC_moment_density)
+SS316L_moments_degauss = simulate_moments(mass_array=mass, moment_density=SS316L_moment_density)
+INC_moments_degauss = simulate_moments(mass_array=mass, moment_density=INC_moment_density)
 
-print("SS316L 99.99% percentile: {} mAm2".format(np.percentile(SS316L_moments, 99.99)))
-print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_moments, 99.99)))
+SS316L_earth_random = simulate_moments(mass_array=mass, moment_density=SS316L_mag_hardness * earth_Oe)
+INC_earth_random = simulate_moments(mass_array=mass, moment_density=INC_mag_hardness * earth_Oe)
+
+SS316L_earth = tot_mass * SS316L_mag_hardness * earth_Oe
+INC_earth = tot_mass * INC_mag_hardness * earth_Oe
+
+print("RANDOM, after degaussing")
+print("SS316L 99.99% percentile: {} mAm2".format(np.percentile(SS316L_moments_degauss, 99.99)))
+print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_moments_degauss, 99.99)))
+
+print("EARTH magnetization worst case")
+print("SS316L: {} mAm2".format(SS316L_earth))
+print("Inconel: {} mAm2".format(INC_earth))
+
+print("EARTH magnetization, random")
+print("SS316L 99.99% percentile: {} mAm2".format(np.percentile(SS316L_earth_random, 99.99)))
+print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_earth_random, 99.99)))
 
 plt.subplot(211)
-plt.hist(SS316L_moments)
+plt.hist(SS316L_moments_degauss)
 plt.title('SS316L')
 
 plt.subplot(212)
 plt.title('Inconel')
-plt.hist(INC_moments)
+plt.hist(INC_moments_degauss)
 
 plt.show()
