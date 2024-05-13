@@ -1,15 +1,15 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-INC_test_mass = 0.75
-SS316L_test_mass = 3.0
+INC_test_mass = 0.755 # g
+SS316L_test_mass = 0.600 # g
 
 # use the following magnetic moment densities:
 INC_moment_density = 2.8e-4 / INC_test_mass  # mAm2 / g
 SS316L_moment_density = 3.4e-3 / SS316L_test_mass  # mAm2 / g
 
 # remagnetization
-earth_T = 65e-3  # Tesla, earth magnetic field, 1T = 1e4 Oe
+earth_T = 65e-6  # Tesla, earth magnetic field, 1T = 1e4 Oe
 earth_Oe = earth_T / 1e-4
 INC_mag_hardness = (19 * 0.0031) / (135 * 30.1) / INC_test_mass  # mAm2 / Oe / g
 SS316L_mag_hardness = (23 * 0.0031) / (50 * 30.1) / SS316L_test_mass  # mAm2 / Oe / g
@@ -61,15 +61,15 @@ INC_earth_random = simulate_moments(mass_array=mass, moment_density=INC_mag_hard
 SS316L_earth = tot_mass * SS316L_mag_hardness * earth_Oe
 INC_earth = tot_mass * INC_mag_hardness * earth_Oe
 
-print("RANDOM, after degaussing")
+print("RANDOM, after max. magnetization")
 print("SS316L 99.99% percentile: {} mAm2".format(np.percentile(SS316L_moments_degauss, 99.99)))
 print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_moments_degauss, 99.99)))
 
-print("EARTH magnetization worst case")
+print("EARTH magnetization worst case, after degausing")
 print("SS316L: {} mAm2".format(SS316L_earth))
 print("Inconel: {} mAm2".format(INC_earth))
 
-print("EARTH magnetization, random")
+print("EARTH magnetization, random, after degausing")
 print("SS316L 99.99% percentile: {} mAm2".format(np.percentile(SS316L_earth_random, 99.99)))
 print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_earth_random, 99.99)))
 
