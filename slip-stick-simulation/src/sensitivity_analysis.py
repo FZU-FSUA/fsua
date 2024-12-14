@@ -16,6 +16,7 @@ preload_options = [10, 20, 30, 40] # preload in N
 rise_options = [5, 8, 10, 12, 15, 20] # rise time in ms
 
 try:
+    # raise Exception("nene")
     with open(filename, 'rb') as f:
         data = pickle.load(f)
         f_a = data['f_a']

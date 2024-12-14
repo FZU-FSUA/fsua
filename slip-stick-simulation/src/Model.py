@@ -37,7 +37,7 @@ class SlipStick:
             'F_preload': 20,  # N
             'r_F': 7.85e-3,  # m
             'r_P': 11.1e-3,  # m
-            'N_P': 2,  # how many piezos are operational
+            'N_P': 4,  # how many piezos are operational
             'J_rot': 1.6e-06,  # kg*m^2, rotor inertia
             'J_stat': 8.66e-8,
 

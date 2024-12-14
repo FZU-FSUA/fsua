@@ -26,7 +26,7 @@ def angular_offset(A:float, n:float, alpha:np.array)->np.array:
     """
     Calculate angular offset
     
-    based on https://ingalidakis.com/spectroscope/deviationangle.html
+    based on 7
 
     Parameters
     ----------
