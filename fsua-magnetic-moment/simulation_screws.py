@@ -24,6 +24,10 @@ screw_types.append({'name': 'M3x6 - holding PCBs', 'mass': 0.7, 'amount': 12})
 screw_types.append({'name': 'M2x12 - holding FF', 'mass': 0.355, 'amount': 8})
 screw_types.append({'name': 'M3x6 - holding PCB from outside', 'mass': 0.7, 'amount': 4})
 
+# now electronic
+electronic_types=[]
+electronic_types.append({'name': 'TODO', 'mass':0, 'amount':0})
+
 # generate mass array
 mass = []
 for row in screw_types:
