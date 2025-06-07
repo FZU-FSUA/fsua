@@ -4,19 +4,25 @@ import numpy as np
 
 
 class PreloadedPiezo:
+    # This model of the preloaded piezo neglects the spring constant of the preload spring (in our case, the frame legs).
+    # This approximation should be OK, as the theoretical maximum difference introduced by accounting for the
+    # preload spring stiffness is k_mech*dL_fs = 0.74 N, which is small compared to the forces involved.
+    
     def __init__(self, F_block, dL_fs, F_piezo_preload, V_fs):
+        #preload force, assumed constant, no spring (legs) stiffness taken into account
+        self.F_piezo_preload = F_piezo_preload
         # piezo stiffness
         kp = F_block / dL_fs
 
         # How much the piezo is compresses by the preload force. This is a negative number, when there is no preload force it is 0.
         # When preload force is applied the piezo is compressed and therefore now its size is smaller then the nominal, i.e. the negative number
-        self.L_pre = -F_piezo_preload / kp
+        self.L_pre = -self.F_piezo_preload / kp
 
         # Max achievable force with preloaded piezo
-        F_max = F_block - F_piezo_preload
+        self.F_max = F_block - self.F_piezo_preload
 
         # The effective stiffness of the preloaded piezo
-        self.kp_pre = F_max / dL_fs
+        self.kp_pre = self.F_max / dL_fs
 
         # Electrical stiffness
         self.kv = V_fs / dL_fs
@@ -27,7 +33,9 @@ class PreloadedPiezo:
 
         L_static = self.L_pre + voltage / self.kv
         F_eff = (L_static - displacement) * self.kp_pre
-        return F_eff
+        # the force cannot more negative than the preload
+        # the force cannot exceed the blocing force (reduced by the preload force) - this should not happen, but added for numerical safety
+        return np.clip(F_eff, -self.F_piezo_preload, self.F_max)
 
 
 class SlipStick:
