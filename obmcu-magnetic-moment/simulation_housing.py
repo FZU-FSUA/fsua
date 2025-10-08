@@ -61,6 +61,8 @@ INC_earth_random = simulate_moments(mass_array=mass, moment_density=INC_mag_hard
 SS316L_earth = tot_mass * SS316L_mag_hardness * earth_Oe
 INC_earth = tot_mass * INC_mag_hardness * earth_Oe
 
+print("Tot. screw mass: {} g".format(tot_mass))
+
 print("RANDOM, after max. magnetization")
 print("SS316L 99.99% percentile: {} mAm2".format(np.percentile(SS316L_moments_degauss, 99.99)))
 print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_moments_degauss, 99.99)))
@@ -75,10 +77,15 @@ print("Inconel 99.99% percentile: {} mAm2".format(np.percentile(INC_earth_random
 
 plt.subplot(211)
 plt.hist(SS316L_moments_degauss)
+plt.xlabel('Magnetic moment [mAm2]')
+plt.ylabel('Counts')
 plt.title('SS316L')
 
 plt.subplot(212)
 plt.title('Inconel')
+plt.xlabel('Magnetic moment [mAm2]')
+plt.ylabel('Counts')
 plt.hist(INC_moments_degauss)
 
 plt.show()
+
